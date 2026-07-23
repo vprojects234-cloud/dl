@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ book.title }} — CFA Digital Library</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="wrap">
+        <a href="/" class="back-link">← Back to library</a>
+        <h1>{{ book.title }}</h1>
+        <p class="meta">{{ book.filename }}</p>
+
+        <div class="panel">
+            <form method="get" action="/read/{{ book.id }}" class="row">
+                <select name="lang" onchange="this.form.submit()">
+                    <option value="" {% if not current_lang %}selected{% endif %}>Original (English)</option>
+                    {% for code, name in languages %}
+                        <option value="{{ code }}" {% if current_lang == code %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <div class="panel">
+            {% if translate_error %}
+                <p class="status warn">{{ translate_error }}</p>
+            {% endif %}
+
+            {% if translated_text %}
+                <pre class="readout">{{ translated_text }}</pre>
+            {% elif book.text_content and book.text_content.strip() %}
+                <pre class="readout">{{ book.text_content }}</pre>
+            {% else %}
+                <p class="empty">No readable text was found in this file.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>CFA Digital Library</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="wrap">
+        <h1>📚 CFA Digital Library</h1>
+
+        {% if semantic_enabled %}
+            <p class="status ok">Semantic search is active.</p>
+        {% endif %}
+
+        {% if notice %}
+            <p class="status warn">{{ notice }}</p>
+        {% endif %}
+
+        <div class="panel">
+            <h2>Upload a Book</h2>
+            <form action="/upload" method="post" enctype="multipart/form-data" class="row">
+                <input type="text" name="title" placeholder="Book title (optional)">
+                <input type="file" name="book_file" accept=".pdf,.docx,.txt,.md,.jpg,.jpeg,.png,.tif,.tiff,.bmp" required>
+                <button type="submit">Upload</button>
+            </form>
+            <p class="hint">Supported: PDF, Word (.docx), text files, and scanned/photographed pages (PDF or image).</p>
+        </div>
+
+        <div class="panel">
+            <h2>Search</h2>
+            <form action="/search" method="get" class="row">
+                <input type="text" name="q" placeholder="Search inside books (content)..." value="{{ query }}">
+                <button type="submit">Search</button>
+            </form>
+
+            {% if results is not none %}
+                <h3>Results for "{{ query }}"</h3>
+                <ul class="results">
+                    {% for r in results %}
+                        <li>
+                            {{ r.title }} <span class="score">match: {{ r.score }}</span>
+                            <a href="/read/{{ r.id }}" class="open-link">Read</a>
+                            <a href="/view/{{ r.filename }}" target="_blank" class="open-link">Open file</a>
+                        </li>
+                    {% else %}
+                        <li class="empty">No matches found.</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <h2>All Books (<span id="bookCount">{{ books|length }}</span>)</h2>
+            <input type="text" id="filterBox" placeholder="Type to filter by title, e.g. 's' shows books starting with S..." oninput="filterBooks()">
+            <ul class="book-list" id="bookList">
+                {% for book in books %}
+                    <li class="book-row" data-title="{{ book.title|lower }}">
+                        <strong>{{ book.title }}</strong>
+                        <span class="meta">{{ book.filename }}</span>
+                        <a href="/read/{{ book.id }}" class="open-link">Read</a>
+                        <a href="/view/{{ book.filename }}" target="_blank" class="open-link">Open file</a>
+                    </li>
+                {% else %}
+                    <li class="empty">No books uploaded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function filterBooks() {
+            const query = document.getElementById("filterBox").value.trim().toLowerCase();
+            const rows = document.querySelectorAll("#bookList .book-row");
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const title = row.getAttribute("data-title");
+                const matches = query === "" || title.startsWith(query);
+                row.style.display = matches ? "" : "none";
+                if (matches) visibleCount++;
+            });
+            document.getElementById("bookCount").textContent = visibleCount;
+        }
+    </script>
+</body>
+</html>
